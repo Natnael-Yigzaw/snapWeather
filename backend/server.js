@@ -1,4 +1,5 @@
 import express from "express";
+import helmet from "helmet";
 import https from "https";
 import bodyParser from "body-parser";
 import dotenv from "dotenv";
@@ -7,6 +8,18 @@ import cors from "cors";
 dotenv.config();
 
 const app = express();
+
+// Security headers: prevent clickjacking / UI redressing
+app.use(
+  helmet({
+    frameguard: { action: "deny" },
+    contentSecurityPolicy: false,
+  })
+);
+app.use((req, res, next) => {
+  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+  next();
+});
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
